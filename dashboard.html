@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RR Laundry | Professional Management Suite v2.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- PROFESSIONAL COLOR PALETTE & VARIABLES --- */
+        :root {
+            --sidebar-bg: #0f172a;
+            --main-bg: #f1f5f9;
+            --accent-blue: #3b82f6;
+            --accent-hover: #2563eb;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- GLOBAL RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--main-bg); display: flex; color: var(--text-dark); min-height: 100vh; overflow-x: hidden; }
+
+        /* --- PREMIUM SIDEBAR --- */
+        .sidebar {
+            width: 280px; height: 100vh; background-color: var(--sidebar-bg);
+            color: var(--white); position: fixed; left: 0; top: 0; padding: 30px 20px;
+            z-index: 500; transition: var(--transition); border-right: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar-brand { font-size: 1.6rem; font-weight: 800; margin-bottom: 50px; text-align: center; color: var(--accent-blue); letter-spacing: -1px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .sidebar-brand span { color: var(--white); }
+
+        .nav-menu { list-style: none; }
+        .nav-group-label { font-size: 0.7rem; font-weight: 700; color: #475569; text-transform: uppercase; margin: 20px 0 10px 15px; letter-spacing: 1.5px; }
+        .nav-item { 
+            padding: 14px 18px; margin-bottom: 8px; cursor: pointer; border-radius: 12px; 
+            color: #94a3b8; transition: var(--transition); display: flex; align-items: center; gap: 15px; font-weight: 500;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--white); }
+        .nav-item.active { background: var(--accent-blue); color: var(--white); box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.5); }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-container { margin-left: 280px; width: calc(100% - 280px); padding: 40px; position: relative; }
+
+        /* Top Bar */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header-title h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
+        .header-title p { color: var(--text-light); margin-top: 5px; }
+
+        /* --- STATS GRID --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; margin-bottom: 40px; }
+        .stat-card { background: var(--white); padding: 25px; border-radius: 24px; box-shadow: var(--card-shadow); transition: var(--transition); position: relative; overflow: hidden; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card h4 { font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card h2 { font-size: 2.2rem; font-weight: 800; }
+        .stat-card .trend { font-size: 0.8rem; font-weight: 600; margin-top: 10px; display: flex; align-items: center; gap: 5px; }
+        .trend.up { color: var(--success); }
+
+        /* --- SECTION MANAGEMENT --- */
+        .page-view { display: none; animation: slideUp 0.5s ease forwards; }
+        .page-view.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- CLIENT CARD GRID --- */
+        .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .client-card { 
+            background: var(--white); padding: 30px; border-radius: 24px; box-shadow: var(--card-shadow); 
+            cursor: pointer; transition: var(--transition); border: 2px solid transparent; position: relative;
+        }
+        .client-card:hover { border-color: var(--accent-blue); transform: scale(1.02); }
+        .client-card h3 { font-size: 1.3rem; margin-bottom: 10px; color: var(--sidebar-bg); }
+        .client-tag { padding: 5px 12px; background: #eef2ff; color: var(--accent-blue); border-radius: 8px; font-size: 0.75rem; font-weight: 700; }
+
+        /* --- DEDICATED FULL PAGE VIEW --- */
+        #client-full-page {
+            display: none; position: fixed; inset: 0; background: var(--main-bg); 
+            z-index: 1000; padding: 50px; overflow-y: auto; animation: slideRight 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes slideRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        .back-nav { font-weight: 700; color: var(--accent-blue); cursor: pointer; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 30px; transition: 0.3s; }
+        .back-nav:hover { gap: 15px; }
+
+        .hero-detail-card { 
+            background: var(--sidebar-bg); color: var(--white); padding: 45px; border-radius: 30px; 
+            margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+        }
+
+        .detailed-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 40px; }
+        .metric-card { padding: 35px; border-radius: 28px; color: var(--white); text-align: center; box-shadow: var(--card-shadow); }
+        .metric-card.good { background: linear-gradient(135deg, #10b981, #059669); }
+        .metric-card.damage { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .metric-card.missing { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .metric-card h1 { font-size: 4rem; margin-bottom: 5px; }
+
+        /* Tables */
+        .table-container { background: var(--white); padding: 35px; border-radius: 28px; box-shadow: var(--card-shadow); }
+        .pro-table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+        .pro-table th { text-align: left; padding: 20px; color: var(--text-light); border-bottom: 2px solid #f1f5f9; font-size: 0.9rem; }
+        .pro-table td { padding: 20px; border-bottom: 1px solid #f1f5f9; font-weight: 600; }
+        .badge { padding: 8px 16px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; }
+        .badge-success { background: #dcfce7; color: #166534; }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">RR<span>LAUNDRY</span></div>
+        <nav>
+            <div class="nav-group-label">Main Menu</div>
+            <div class="nav-item active" onclick="switchMainPage('dashboard', this)">🏠 Dashboard</div>
+            <div class="nav-item" onclick="switchMainPage('orders', this)">📦 All Orders</div>
+            <div class="nav-item" onclick="switchMainPage('clients', this)">👥 Client Database</div>
+            
+            <div class="nav-group-label">Reports</div>
+            <div class="nav-item">📊 Revenue Analytics</div>
+            <div class="nav-item">📑 Damage Logs</div>
+            <div class="nav-item">🚚 Logistics</div>
+        </nav>
+    </aside>
+
+    <main class="main-container">
+        
+        <header class="header">
+            <div class="header-title">
+                <h1 id="page-display-title">Dashboard Overview</h1>
+                <p>Welcome back, Admin! Here is what's happening today.</p>
+            </div>
+            <div style="display:flex; gap:15px;">
+                <button style="padding:12px 24px; border-radius:12px; border:none; background:var(--white); font-weight:700; cursor:pointer; box-shadow:var(--card-shadow);">Download Report</button>
+                <button style="padding:12px 24px; border-radius:12px; border:none; background:var(--accent-blue); color:white; font-weight:700; cursor:pointer; box-shadow:var(--card-shadow);">+ New Order</button>
+            </div>
+        </header>
+
+        <section id="view-dashboard" class="page-view active">
+            <div class="stats-grid">
+                <div class="stat-card"><h4>Total Orders</h4><h2>1,284</h2><div class="trend up">▲ 12% increase</div></div>
+                <div class="stat-card"><h4>Active Clients</h4><h2>450</h2><div class="trend up">▲ 5% increase</div></div>
+                <div class="stat-card"><h4>Items Processed</h4><h2>4,520</h2><div class="trend up">▲ 8% increase</div></div>
+                <div class="stat-card"><h4>Revenue (MTD)</h4><h2>₹84,200</h2><div class="trend up">▲ 15% increase</div></div>
+            </div>
+            <div class="table-container">
+                <h3>Live Processing Orders</h3>
+                <table class="pro-table">
+                    <thead><tr><th>Order ID</th><th>Customer</th><th>Status</th><th>Delivery</th></tr></thead>
+                    <tbody>
+                        <tr><td>#RR-5541</td><td>Vikram Singh</td><td><span class="badge badge-success">Washing</span></td><td>Today, 5 PM</td></tr>
+                        <tr><td>#RR-5542</td><td>Sana Fatima</td><td><span class="badge badge-success" style="background:#e0f2fe; color:#0369a1;">Ironing</span></td><td>Tomorrow</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="view-clients" class="page-view">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+                <h3>Client Records</h3>
+                <input type="text" placeholder="Search by name or ID..." style="padding:12px; border-radius:10px; border:1px solid #ddd; width:300px;">
+            </div>
+            <div class="client-grid" id="clientGridContainer">
+                </div>
+        </section>
+
+        <section id="view-orders" class="page-view">
+            <div class="table-container">
+                <h3>All Order Transactions</h3>
+                <table class="pro-table" id="orderTable">
+                    </table>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="client-full-page">
+        <div class="back-nav" onclick="closeClientFullPage()">← BACK TO ALL CLIENTS</div>
+        
+        <div class="hero-detail-card">
+            <div>
+                <span class="client-tag" style="background:var(--accent-blue); color:white; margin-bottom:15px; display:inline-block;">PREMIUM CLIENT</span>
+                <h1 id="f-name" style="font-size: 3.5rem; font-weight: 800;">Sandeep Yadav</h1>
+                <p id="f-id" style="opacity: 0.7; font-size: 1.2rem;">Account Reference: #RR-901</p>
+            </div>
+            <div style="text-align: right;">
+                <p style="opacity: 0.8;">Wallet Balance</p>
+                <h2 style="font-size: 2.5rem;">₹1,450.00</h2>
+            </div>
+        </div>
+
+        <div class="detailed-stats-row">
+            <div class="metric-card good">
+                <h1 id="f-good">0</h1>
+                <p>GOOD CONDITION</p>
+            </div>
+            <div class="metric-card damage">
+                <h1 id="f-damage">0</h1>
+                <p>DAMAGE RECORDED</p>
+            </div>
+            <div class="metric-card missing">
+                <h1 id="f-missing">0</h1>
+                <p>MISSING ITEMS</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h3>Complete Inventory History</h3>
+            <table class="pro-table">
+                <thead><tr><th>Date</th><th>Item Details</th><th>Condition</th><th>Handling Staff</th><th>Action</th></tr></thead>
+                <tbody id="f-table-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // DATA OBJECTS (Increasing Complexity)
+        const clientData = [
+            { id: "RR-901", name: "Sandeep Yadav", good: 145, damage: 2, missing: 1, history: ["Formal Shirts (20)", "Denim Jeans (15)", "Woolen Coats (2)"] },
+            { id: "RR-902", name: "Anjali Sharma", good: 89, damage: 0, missing: 0, history: ["Silk Sarees (10)", "Designer Lehengas (2)"] },
+            { id: "RR-903", name: "Rohan Mehra", good: 210, damage: 5, missing: 3, history: ["Cotton Tees (50)", "Shorts (20)", "Gym Wear (30)"] },
+            { id: "RR-904", name: "Priya Singh", good: 56, damage: 1, missing: 0, history: ["Bedsheets (12)", "Curtains (10)"] }
+        ];
+
+        // PAGE SWITCHING
+        function switchMainPage(viewId, navEl) {
+            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById('view-' + viewId).classList.add('active');
+            navEl.classList.add('active');
+            
+            document.getElementById('page-display-title').innerText = viewId.charAt(0).toUpperCase() + viewId.slice(1) + " Management";
+        }
+
+        // LOAD CLIENTS
+        function loadClientCards() {
+            const grid = document.getElementById('clientGridContainer');
+            clientData.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'client-card';
+                card.onclick = () => openClientFullPage(c);
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <div>
+                            <span class="client-tag">ID: ${c.id}</span>
+                            <h3 style="margin-top:10px;">${c.name}</h3>
+                            <p style="color:var(--text-light); font-size:0.9rem;">Total Items: ${c.good + c.damage + c.missing}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px; border-top:1px solid #f1f5f9; padding-top:15px; display:flex; gap:10px;">
+                        <span style="color:var(--success); font-weight:700;">${c.good} OK</span>
+                        <span style="color:var(--warning); font-weight:700;">${c.damage} DMG</span>
+                        <span style="color:var(--danger); font-weight:700;">${c.missing} MIS</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // OPEN DEDICATED FULL PAGE
+        function openClientFullPage(c) {
+            document.getElementById('f-name').innerText = c.name;
+            document.getElementById('f-id').innerText = "Account Reference: " + c.id;
+            document.getElementById('f-good').innerText = c.good;
+            document.getElementById('f-damage').innerText = c.damage;
+            document.getElementById('f-missing').innerText = c.missing;
+
+            const tableBody = document.getElementById('f-table-body');
+            tableBody.innerHTML = '';
+            c.history.forEach((item, index) => {
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>30 Jan 2026</td>
+                        <td>${item}</td>
+                        <td><span class="badge badge-success">Verified</span></td>
+                        <td>Staff_${index + 101}</td>
+                        <td style="color:var(--accent-blue); cursor:pointer;">Edit Details</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('client-full-page').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeClientFullPage() {
+            document.getElementById('client-full-page').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Initialize
+        window.onload = () => {
+            loadClientCards();
+            console.log("RR Laundry Pro System Loaded with Extended Modules.");
+        };
+    </script>
+</body>
+</html>
